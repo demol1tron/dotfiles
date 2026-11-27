@@ -1,0 +1,69 @@
+#!/bin/sh
+UID_NUM=${XDG_RUNTIME_DIR#/run/user/}
+case "$UID_NUM" in ''|*[!0-9]*) UID_NUM=$(id -u) ;; esac
+
+bat="/sys/class/power_supply/BAT0"
+cap=0
+st="Unknown"
+[ -r "$bat/capacity" ] && read -r cap < "$bat/capacity"
+[ -r "$bat/status" ] && read -r st < "$bat/status"
+
+if ! pgrep -U "$UID_NUM" -f '[s]wayidle.*timeout' >/dev/null 2>&1; then
+  ico="<span color='#f08778'>󰌾</span>"
+  idle_state="Disabled"
+else
+  idle_state="Enabled"
+  if [ "$st" = "Charging" ]; then
+    ico="󰂄"
+  elif [ "$cap" -le 15 ]; then
+    ico="󰁺"
+  elif [ "$cap" -le 30 ]; then
+    ico="󰁼"
+  elif [ "$cap" -le 60 ]; then
+    ico="󰁾"
+  elif [ "$cap" -le 85 ]; then
+    ico="󰂀"
+  else
+    ico="󰁹"
+  fi
+fi
+
+cls=""
+if [ "$st" = "Charging" ]; then
+  cls="charging"
+elif [ "$cap" -le 15 ]; then
+  cls="critical"
+elif [ "$cap" -le 30 ]; then
+  cls="warning"
+fi
+
+is_long_life=0
+if [ -r "$bat/charge_types" ]; then
+  read -r ctypes < "$bat/charge_types"
+  case "$ctypes" in
+    *"[Long_Life]"*|"Long_Life") is_long_life=1 ;;
+  esac
+else
+  end_thresh=""
+  for f in "$bat/charge_control_end_threshold" "$bat/charge_stop_threshold"; do
+    if [ -r "$f" ]; then
+      read -r end_thresh < "$f"
+      break
+    fi
+  done
+  case "$end_thresh" in
+    ""|*[!0-9]*) ;;
+    *)
+      [ "$end_thresh" -gt 0 ] && [ "$end_thresh" -lt 100 ] && is_long_life=1
+      ;;
+  esac
+fi
+
+if [ "$is_long_life" -eq 1 ]; then
+  charge_mode="Long Life (Threshold)"
+else
+  charge_mode="Standard (100%)"
+fi
+
+printf '{"text":"[ %s %s%% ]","tooltip":"Status: %s (%s%%)\\nCharge Mode: %s\\nSleep Timers: %s\\n\\nLMB: Toggle Sleep / Lock\\nMMB: Toggle Charge Mode (TLP)","class":"%s"}\n' \
+  "$ico" "$cap" "$st" "$cap" "$charge_mode" "$idle_state" "$cls"

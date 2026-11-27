@@ -1,0 +1,199 @@
+{
+  "layer": "top",
+  "position": "top",
+  "height": 45,
+  "spacing": 8,
+
+  "modules-left": [
+    "custom/void",
+    "niri/workspaces",
+    "mpris"
+  ],
+  "modules-center": [
+    "niri/window"
+  ],
+  "modules-right": [
+    "tray",
+    "privacy",
+    "custom/camera",
+    "custom/swaync",
+    "group/hardware",
+    "custom/battery",
+    "niri/language",
+    "clock"
+  ],
+
+  "custom/void": {
+    "format": "",
+    "on-click": "pkill -x fuzzel || fuzzel",
+    "tooltip-format": "LMB: Application Menu"
+  },
+
+  "niri/workspaces": {
+    "format": "{icon}",
+    "format-icons": {
+      "active": "󰮯",
+      "empty": "󰑊",
+      "default": "󰊠"
+    }
+  },
+
+  "mpris": {
+    "format": "[ {player_icon} {artist} - {title} ]",
+    "format-paused": "[ {status_icon} {artist} - {title} ]",
+    "max-length": 34,
+    "player-icons": {
+      "default": "󰝚"
+    },
+    "status-icons": {
+      "paused": "󰏤"
+    },
+    "on-click": "playerctl play-pause",
+    "on-click-right": "playerctl next",
+    "on-click-middle": "playerctl previous",
+    "tooltip-format": "LMB: 󰏤\nRMB: \nMMB: "
+  },
+
+  "niri/window": {
+    "format": "{}",
+    "max-length": 42,
+    "separate-outputs": true
+  },
+
+  "tray": {
+    "icon-size": 20,
+    "spacing": 10
+  },
+
+  "privacy": {
+    "icon-spacing": 8,
+    "icon-size": 19,
+    "modules": [
+      { "type": "audio-in", "tooltip": true },
+      { "type": "screenshare", "tooltip": true }
+    ]
+  },
+
+  "custom/camera": {
+    "exec": "~/.local/bin/waybar-camera",
+    "return-type": "json",
+    "tooltip": true
+  },
+
+  "custom/swaync": {
+    "format": "[ {icon} ]",
+    "format-icons": {
+      "notification": "󰂚",
+      "none": "󰂜",
+      "dnd-notification": "󰂛",
+      "dnd-none": "󰂛",
+      "inhibited-notification": "󰂚",
+      "inhibited-none": "󰂜",
+      "dnd-inhibited-notification": "󰂛",
+      "dnd-inhibited-none": "󰂛"
+    },
+    "return-type": "json",
+    "exec": "exec swaync-client -swb",
+    "on-click": "swaync-client -t -sw",
+    "on-click-middle": "swaync-client -d -sw",
+    "escape": true,
+    "tooltip-format": "LMB: Notification Center\nMMB: Do Not Disturb"
+  },
+
+  "group/hardware": {
+    "orientation": "horizontal",
+    "modules": [
+      "pulseaudio",
+      "custom/backlight",
+      "network",
+      "bluetooth"
+    ]
+  },
+
+  "pulseaudio": {
+    "format": "[ {icon} {volume}%",
+    "format-muted": "[ 󰖁 ",
+    "format-icons": {
+      "default": ["󰕿", "󰖀", "󰕾"]
+    },
+    "on-click": "pkill -f '^foot -a tui-popup' || foot -a tui-popup -e wiremix",
+    "on-click-middle": "pactl set-sink-mute @DEFAULT_SINK@ toggle",
+    "on-scroll-up": "wpctl set-mute @DEFAULT_AUDIO_SINK@ 0 && wpctl set-volume -l 1.0 @DEFAULT_AUDIO_SINK@ 5%+",
+    "on-scroll-down": "wpctl set-mute @DEFAULT_AUDIO_SINK@ 0 && wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-",
+    "scroll-step": 5,
+    "tooltip-format": "LMB: Sound Control\nMMB: Mute\nScroll to adjust volume"
+  },
+
+"custom/backlight": {
+    "exec": "~/.local/bin/waybar-backlight",
+    "return-type": "json",
+    "signal": 9,
+    "on-click": "~/.local/bin/toggle-nightlight",
+    "on-scroll-up": "brightnessctl set +10% && pkill -RTMIN+9 waybar",
+    "on-scroll-down": "brightnessctl -n5% set 10%- && pkill -RTMIN+9 waybar",
+    "tooltip-format": "LMB: Night Light (Auto / On / Off)\nScroll: Adjust brightness"
+  },
+
+  "network": {
+    "format-wifi": "󰖩",
+    "format-ethernet": "󰈀",
+    "format-disconnected": "󰖪",
+    "format-disabled": "󰖪",
+    "tooltip-format-wifi": "{essid} ({signalStrength}%)\nIP: {ipaddr}\nLMB: Network Center",
+    "tooltip-format-disconnected": "No Network\nLMB: Network Center",
+    "on-click": "pkill -f '^foot -a tui-popup' || foot -a tui-popup -e impala"
+  },
+
+  "bluetooth": {
+    "format": "󰂯 ]",
+    "format-connected": "󰂱 ]",
+    "format-disabled": "󰂲 ]",
+    "format-off":"󰂲 ]",
+    "tooltip-format-connected": "{device_enumerate}\nLMB: Bluetooth Devices",
+    "tooltip-format-enumerate-connected": "{device_alias} ({device_battery_percentage}%)",
+    "tooltip-format-disabled": "LMB: Bluetooth Devices",
+    "tooltip-format": "LMB: Bluetooth Devices",
+    "on-click": "pkill -f '^foot -a tui-popup' || foot -a tui-popup -e bluetui"
+  },
+
+  "niri/language": {
+    "format": "[ 󰌌 {} ]",
+    "format-en": "us",
+    "format-ru": "ru",
+    "on-click": "niri msg action switch-layout next"
+  },
+
+  "custom/battery": {
+    "exec": "~/.local/bin/waybar-battery",
+    "return-type": "json",
+    "interval": 5,
+    "signal": 8,
+    "on-click": "~/.local/bin/toggle-idle",
+    "on-click-middle": "~/.local/bin/toggle-charge"
+  }, 
+
+  "clock": {
+    "locale": "en_GB.UTF-8",
+    "format": "[ 󰥔 {:%H:%M  %d/%m/%y} ]",
+    "tooltip-format": "<span font='monospace 18'>{calendar}</span>",
+    "calendar": {
+      "mode": "month",
+      "mode-mon-col": 3,
+      "weeks-pos": "right",
+      "on-scroll": 1,
+      "format": {
+        "months": "<span color='#cbccc6'><b>{}</b></span>",
+        "days": "<span color='#cbccc6'>{}</span>",
+        "weeks": "<span color='#686868'>W{}</span>",
+        "weekdays": "<span color='#60b8d6'><b>{}</b></span>",
+        "today": "<span color='#fdcc60'><b><u>{}</u></b></span>"
+      }
+    },
+    "actions": {
+      "on-click": "shift_reset",
+      "on-click-right": "mode",
+      "on-scroll-up": "shift_up",
+      "on-scroll-down": "shift_down"
+    }
+  }
+}

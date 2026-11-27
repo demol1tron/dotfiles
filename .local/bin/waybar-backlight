@@ -1,0 +1,45 @@
+#!/bin/sh
+cur=0
+max=0
+
+for dev in /sys/class/backlight/*; do
+  [ -r "$dev/brightness" ] || continue
+  read -r cur < "$dev/brightness"
+  read -r max < "$dev/max_brightness"
+  break
+done
+
+if [ "$max" -gt 0 ] 2>/dev/null; then
+  pct=$(( (cur * 100 + max / 2) / max ))
+else
+  pct=0
+fi
+
+state_file="${XDG_RUNTIME_DIR:-/tmp}/wlsunset.mode"
+mode="auto"
+[ -r "$state_file" ] && read -r mode < "$state_file"
+
+wlsunset_running=0
+if [ "$mode" = "auto" ]; then
+  for p in /proc/[0-9]*/comm; do
+    2>/dev/null read -r comm < "$p" || continue
+    if [ "$comm" = "wlsunset" ]; then
+      wlsunset_running=1
+      break
+    fi
+  done
+fi
+
+if [ "$mode" = "on" ]; then
+  ico="󰖔"
+elif [ "$wlsunset_running" -eq 1 ]; then
+  ico="󰔎"
+elif [ "$pct" -le 33 ]; then
+  ico="󰃞"
+elif [ "$pct" -le 66 ]; then
+  ico="󰃟"
+else
+  ico="󰃠"
+fi
+
+printf '{"text":"%s %s%%"}\n' "$ico" "$pct"

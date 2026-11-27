@@ -1,0 +1,8 @@
+[general]
+fullscreen = false
+early-exit = true
+corner-roundness = 6
+initial-tool = "brush"
+copy-command = "wl-copy"
+annotation-size-factor = 1
+output-filename = "~/Pic/screens/satty-%d-%m-%Y_%H-%M-%S.png"

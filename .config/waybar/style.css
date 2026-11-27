@@ -1,0 +1,154 @@
+/* Ayu Mirage */
+@define-color bg        #1f2430;
+@define-color pill      #242936;
+@define-color border    #323949;
+@define-color fg        #cbccc6;
+@define-color gray      #686868;
+@define-color yellow    #fdcc60;
+@define-color coral     #f08778;
+@define-color green     #53bf97;
+@define-color blue      #60b8d6;
+@define-color cyan      #98e6ca;
+
+* {
+  font-family: "Hack", "Symbols Nerd Font", monospace;
+  font-size: 16px;
+  border: none;
+  border-radius: 0;
+  min-height: 0;
+}
+
+window#waybar {
+  background-color: @bg;
+  color: @fg;
+  border-bottom: 1px solid @border;
+}
+
+#custom-void {
+  color: @green;
+  font-size: 30px;
+  padding: 0 12px 0 15px;
+}
+
+#workspaces {
+  background-color: @pill;
+  padding: 0 8px;
+  margin: 5px 0;
+  border-radius: 5px;
+}
+
+#workspaces button {
+  font-size: 20px;
+  color: @coral;
+  padding: 0 8px;
+  background: transparent;
+}
+
+#workspaces button.empty {
+  font-size: 18px;
+  color: @gray;
+}
+
+#workspaces button.active {
+  font-size: 21px;
+  color: @yellow;
+}
+
+#workspaces button:hover {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+#mpris {
+  font-family: "Inter", "Symbols Nerd Font", sans-serif;
+  color: @cyan;
+  padding: 0 8px;
+}
+
+#mpris.paused {
+  color: @gray;
+}
+
+#window {
+  color: @fg;
+  padding: 0 8px;
+}
+
+#window label {
+  font-family: "Inter", "Symbols Nerd Font", sans-serif;
+}
+
+#tray {
+  padding: 0 6px;
+}
+
+#privacy,
+#custom-camera {
+  color: @coral;
+  font-size: 19px;
+  padding: 0 8px;
+}
+
+#custom-swaync {
+  color: @blue;
+  padding: 0 6px;
+}
+
+#custom-swaync.dnd-none,
+#custom-swaync.dnd-notification {
+  color: @coral;
+}
+
+#hardware {
+  background-color: @pill;
+  margin: 5px 3px;
+  padding: 0 10px;
+  border-radius: 5px;
+}
+
+#pulseaudio { color: @blue; padding-right: 12px; }
+#pulseaudio.muted { color: @gray; }
+#custom-backlight { color: @yellow; padding-right: 12px; }
+#network { color: @green; padding-right: 12px; }
+#network.disconnected, #network.disabled { color: @coral; }
+#bluetooth { color: @blue; }
+#bluetooth.disabled, #bluetooth.off { color: @gray; }
+#language { color: @fg; }
+
+#custom-battery {
+  color: @green;
+  padding: 0 8px;
+}
+
+#custom-battery.warning {
+  color: @yellow;
+}
+
+#custom-battery.critical {
+  color: @coral;
+}
+
+#clock {
+  transition: none;
+  animation: none;
+  color: @yellow;
+  padding: 0 12px 0 6px;
+}
+
+tooltip,
+tooltip * {
+  transition: none;
+  animation: none;
+}
+
+tooltip {
+  background-color: @bg;
+  border: 1px solid @gray;
+  border-radius: 4px;
+}
+
+tooltip label {
+  font-family: "Inter", "Symbols Nerd Font", sans-serif;
+  color: @fg;
+  font-size: 16px;
+  padding: 10px 12px;
+}

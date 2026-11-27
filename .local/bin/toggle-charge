@@ -1,0 +1,63 @@
+#!/bin/sh
+UID_NUM=${XDG_RUNTIME_DIR#/run/user/}
+case "$UID_NUM" in ''|*[!0-9]*) UID_NUM=$(id -u) ;; esac
+
+BAT="/sys/class/power_supply/BAT0"
+BAT_STATUS="$BAT/status"
+
+old_st=""
+[ -r "$BAT_STATUS" ] && read -r old_st < "$BAT_STATUS"
+
+is_long_life=0
+if [ -r "$BAT/charge_types" ]; then
+  read -r ctypes < "$BAT/charge_types"
+  case "$ctypes" in
+    *"[Long_Life]"*|"Long_Life") is_long_life=1 ;;
+  esac
+else
+  end_thresh=""
+  for f in "$BAT/charge_control_end_threshold" "$BAT/charge_stop_threshold"; do
+    if [ -r "$f" ]; then
+      read -r end_thresh < "$f"
+      break
+    fi
+  done
+  case "$end_thresh" in
+    ""|*[!0-9]*) ;;
+    *)
+      [ "$end_thresh" -gt 0 ] && [ "$end_thresh" -lt 100 ] && is_long_life=1
+      ;;
+  esac
+fi
+
+if [ "$is_long_life" -eq 1 ]; then
+  if doas -n tlp fullcharge BAT0 >/dev/null 2>&1; then
+    notify-send -u low -a "Battery" "Charge type: Standard" "Charging to 100%"
+  else
+    notify-send -u critical -a "Battery" "TLP Error" "Failed to enable fullcharge"
+    exit 1
+  fi
+else
+  if doas -n tlp setcharge BAT0 1 >/dev/null 2>&1; then
+    notify-send -u low -a "Battery" "Charge type: Long Life" "Charging thresholds activated"
+  else
+    notify-send -u critical -a "Battery" "TLP Error" "Failed to set charge thresholds"
+    exit 1
+  fi
+fi
+
+pkill -U "$UID_NUM" -RTMIN+8 waybar 2>/dev/null
+
+(
+  i=0
+  while [ "$i" -lt 50 ]; do
+    sleep 0.2
+    cur_st=""
+    [ -r "$BAT_STATUS" ] && read -r cur_st < "$BAT_STATUS"
+    if [ "$cur_st" != "$old_st" ]; then
+      pkill -U "$UID_NUM" -RTMIN+8 waybar 2>/dev/null
+      break
+    fi
+    i=$((i + 1))
+  done
+) </dev/null >/dev/null 2>&1 &

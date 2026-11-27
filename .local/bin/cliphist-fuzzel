@@ -1,0 +1,30 @@
+#!/bin/sh
+pkill -x fuzzel 2>/dev/null && exit 0
+
+tmp_dir="${XDG_RUNTIME_DIR:-/tmp}/cliphist-previews"
+mkdir -p "$tmp_dir"
+
+list=$(cliphist list)
+[ -z "$list" ] && exit 0
+
+idx=$(printf '%s\n' "$list" | gawk -v dir="$tmp_dir" '
+{
+  id = $1
+  sub(/^[0-9]+\t/, "")
+  if (id ~ /^[0-9]+$/ && match($0, /^\[\[ binary data .* (png|jpg|jpeg|webp|bmp) /, m)) {
+    file = dir "/" id "." m[1]
+    if ((getline _ < file) < 0) {
+      system("cliphist decode " id " > \"" file "\" 2>/dev/null")
+    }
+    close(file)
+    printf " \0icon\x1f%s\n", file
+  } else {
+    print $0
+  }
+}' | fuzzel --dmenu --index --prompt="󰅌 " --lines=7 --line-height=70 --width=38)
+ 
+if [ -n "$idx" ] && [ "$idx" -ge 0 ] 2>/dev/null; then
+  printf '%s\n' "$list" | sed -n "$((idx + 1)){p;q;}" | cliphist decode | wl-copy
+fi
+
+find "$tmp_dir" -type f -mmin +1440 -delete </dev/null >/dev/null 2>&1 &

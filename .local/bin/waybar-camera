@@ -1,0 +1,59 @@
+#!/bin/sh
+
+last_out=""
+
+emit() {
+  set -- /dev/video*
+  if [ ! -e "$1" ]; then
+    out='{"text":""}'
+  else
+    pids=$(fuser "$@" 2>/dev/null)
+    if [ -z "$pids" ]; then
+      out='{"text":""}'
+    else
+      apps=""
+      seen="|"
+      for pid in $pids; do
+        pid=${pid%%[!0-9]*}
+        [ -r "/proc/$pid/cmdline" ] || continue
+
+        app=$(awk -v RS='\0' 'NR==1 { sub(".*/", "", $0); gsub(/\\/, "\\\\"); gsub(/"/, "\\\""); print; exit }' "/proc/$pid/cmdline" 2>/dev/null)
+        case "$app" in
+          ""|"AppRun"|"exe"|-*)
+            read -r app < "/proc/$pid/comm" 2>/dev/null
+            ;;
+        esac
+        [ -z "$app" ] && continue
+
+        case "$seen" in
+          *"|$app|"*) ;;
+          *)
+            seen="${seen}${app}|"
+            apps="${apps:+${apps}\\n}* $app"
+            ;;
+        esac
+      done
+      [ -z "$apps" ] && apps="* Unknown process"
+      out=$(printf '{"text":"󰄀","tooltip":"%s","class":"active"}' "$apps")
+    fi
+  fi
+
+  if [ "$out" != "$last_out" ]; then
+    printf '%s\n' "$out"
+    last_out="$out"
+  fi
+}
+
+emit
+
+if command -v inotifywait >/dev/null 2>&1; then
+  while :; do
+    inotifywait -q -t 30 -e open,close /dev/video* >/dev/null 2>&1
+    sleep 0.2
+    emit
+  done
+else
+  while sleep 4; do
+    emit
+  done
+fi

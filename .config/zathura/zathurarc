@@ -1,0 +1,34 @@
+set selection-clipboard clipboard
+set adjust-open "width"
+set scroll-step 60
+set guioptions "sv"
+set statusbar-basename "true"
+set statusbar-h-padding 8
+set statusbar-v-padding 4
+set font "monospace 16"
+
+set default-bg                  "#1f2430"
+set default-fg                  "#cbccc6"
+set statusbar-bg                "#191e2a"
+set statusbar-fg                "#ffcc66"
+set inputbar-bg                 "#191e2a"
+set inputbar-fg                 "#ffcc66"
+set notification-bg             "#191e2a"
+set notification-fg             "#cbccc6"
+set notification-error-bg       "#f28779"
+set notification-error-fg       "#1f2430"
+set notification-warning-bg     "#ffd580"
+set notification-warning-fg     "#1f2430"
+set highlight-color             "rgba(255, 204, 102, 0.4)"
+set highlight-active-color      "rgba(115, 208, 255, 0.5)"
+set completion-bg               "#191e2a"
+set completion-fg               "#cbccc6"
+set completion-highlight-bg     "#33415e"
+set completion-highlight-fg     "#ffcc66"
+
+set recolor                     "false"
+set recolor-lightcolor          "#1f2430"
+set recolor-darkcolor           "#cbccc6"
+set recolor-keephue             "true"
+
+map <C-r> recolor

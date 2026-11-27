@@ -1,0 +1,43 @@
+#!/bin/sh
+UID_NUM=${XDG_RUNTIME_DIR#/run/user/}
+case "$UID_NUM" in ''|*[!0-9]*) UID_NUM=$(id -u) ;; esac
+RUNTIME_DIR="${XDG_RUNTIME_DIR:-/run/user/$UID_NUM}"
+
+for pid in $(pgrep -U "$UID_NUM" -f "[s]way-audio-idle-inhibit-loop"); do
+  [ "$pid" != "$$" ] && kill "$pid" 2>/dev/null
+done
+pkill -U "$UID_NUM" -x sway-audio-idle-inhibit 2>/dev/null
+
+case "$WAYLAND_DISPLAY" in
+  /*) wayland_sock="$WAYLAND_DISPLAY" ;;
+  *)  wayland_sock="$RUNTIME_DIR/${WAYLAND_DISPLAY:-wayland-1}" ;;
+esac
+pulse_sock="$RUNTIME_DIR/pulse/native"
+log_file="$RUNTIME_DIR/sway-audio-idle-inhibit.log"
+: > "$log_file"
+
+child=""
+trap '[ -n "$child" ] && kill "$child" 2>/dev/null; exit 0' INT TERM HUP
+
+delay=2
+while [ -S "$wayland_sock" ]; do
+  while [ -S "$wayland_sock" ] && [ ! -S "$pulse_sock" ]; do
+    sleep 0.5
+  done
+  [ -S "$wayland_sock" ] || break
+
+  read -r t0 _ < /proc/uptime
+  sway-audio-idle-inhibit >>"$log_file" 2>&1 &
+  child=$!
+  wait "$child"
+  rc=$?
+  child=""
+
+  [ -S "$wayland_sock" ] || break
+  read -r t1 _ < /proc/uptime
+  [ $(( ${t1%.*} - ${t0%.*} )) -ge 10 ] && delay=2
+
+  printf '%s: exited with code %s, restarting in %ss...\n' "$(date '+%H:%M:%S')" "$rc" "$delay" >>"$log_file"
+  sleep "$delay"
+  [ "$delay" -lt 16 ] && delay=$((delay * 2))
+done

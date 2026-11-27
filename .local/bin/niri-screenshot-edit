@@ -1,0 +1,39 @@
+#!/bin/sh
+UID_NUM=${XDG_RUNTIME_DIR#/run/user/}
+case "$UID_NUM" in ''|*[!0-9]*) UID_NUM=$(id -u) ;; esac
+
+for pid in $(pgrep -U "$UID_NUM" -f "[n]iri-screenshot-edit"); do
+  [ "$pid" != "$$" ] && kill "$pid" 2>/dev/null
+done
+
+fifo="${XDG_RUNTIME_DIR:-/tmp}/niri-shot-$$.fifo"
+mkfifo "$fifo" || exit 1
+wp_pid=""
+cleanup() {
+  [ -n "$wp_pid" ] && kill "$wp_pid" 2>/dev/null
+  rm -f "$fifo"
+}
+trap cleanup EXIT INT TERM HUP
+
+has_png=0
+wl-paste --list-types 2>/dev/null | grep -qx 'image/png' && has_png=1
+
+timeout 60 wl-paste --type image/png --watch sh -c '[ -n "$(head -c 8 | tr -d "\0")" ] && echo 1' >"$fifo" 2>/dev/null &
+wp_pid=$!
+
+exec 3<"$fifo"
+
+if [ "$has_png" -eq 1 ]; then
+  read -r _ <&3 || exit 0
+fi
+
+niri msg action screenshot
+
+read -r _ <&3 || exit 0
+
+kill "$wp_pid" 2>/dev/null
+wp_pid=""
+exec 3<&-
+rm -f "$fifo"
+
+wl-paste --type image/png | satty --filename - --copy-command wl-copy --early-exit

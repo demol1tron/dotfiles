@@ -1,0 +1,34 @@
+#!/bin/sh
+UID_NUM=${XDG_RUNTIME_DIR#/run/user/}
+case "$UID_NUM" in ''|*[!0-9]*) UID_NUM=$(id -u) ;; esac
+
+state_file="${XDG_RUNTIME_DIR:-/tmp}/wlsunset.mode"
+mode="auto"
+[ -r "$state_file" ] && read -r mode < "$state_file"
+
+pkill -U "$UID_NUM" -x wlsunset 2>/dev/null
+i=0
+while pgrep -U "$UID_NUM" -x wlsunset >/dev/null 2>&1 && [ "$i" -lt 20 ]; do
+  sleep 0.05
+  i=$((i + 1))
+done
+
+case "$mode" in
+  auto)
+    printf 'on\n' > "$state_file"
+    wlsunset -t 4500 -T 4501 </dev/null >/dev/null 2>&1 &
+    notify-send -u low -a "Display" "Night Light: ON (4500K)" "Manual warm mode"
+    ;;
+  on)
+    printf 'off\n' > "$state_file"
+    notify-send -u low -a "Display" "Night Light: OFF (6500K)" "Disabled until next click"
+    ;;
+  *)
+    printf 'auto\n' > "$state_file"
+    wlsunset -S 09:00 -s 18:00 -t 4500 -T 6500 </dev/null >/dev/null 2>&1 &
+    notify-send -u low -a "Display" "Night Light: AUTO" "Schedule (4500K)"
+    ;;
+esac
+
+sleep 0.05
+pkill -U "$UID_NUM" -RTMIN+9 waybar 2>/dev/null

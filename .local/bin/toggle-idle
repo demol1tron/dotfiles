@@ -1,0 +1,40 @@
+#!/bin/sh
+UID_NUM=${XDG_RUNTIME_DIR#/run/user/}
+case "$UID_NUM" in ''|*[!0-9]*) UID_NUM=$(id -u) ;; esac
+
+LOCK_CMD='pgrep -U "'"$UID_NUM"'" -x swaylock >/dev/null || swaylock -f'
+LOCK_INSTANT='pgrep -U "'"$UID_NUM"'" -x swaylock >/dev/null || swaylock -f --fade-in 0 --grace 0'
+
+kill_swayidle() {
+  pkill -U "$UID_NUM" -x swayidle 2>/dev/null
+  i=0
+  while pgrep -U "$UID_NUM" -x swayidle >/dev/null 2>&1 && [ "$i" -lt 20 ]; do
+    sleep 0.05
+    i=$((i + 1))
+  done
+}
+
+if pgrep -U "$UID_NUM" -f "[s]wayidle.*timeout" >/dev/null 2>&1; then
+  kill_swayidle
+  swayidle -w \
+    before-sleep "$LOCK_INSTANT" \
+    lock "$LOCK_INSTANT" </dev/null >/dev/null 2>&1 &
+  if [ "$1" != "--silent" ] && command -v notify-send >/dev/null 2>&1; then
+    notify-send -u low "Sleep timers: OFF" "Autolock and suspend are disabled"
+  fi
+else
+  kill_swayidle
+  swayidle -w \
+    timeout 300 "$LOCK_CMD" \
+    timeout 360 "niri msg action power-off-monitors" \
+    resume "niri msg action power-on-monitors" \
+    timeout 900 "loginctl suspend" \
+    before-sleep "$LOCK_INSTANT" \
+    lock "$LOCK_INSTANT" </dev/null >/dev/null 2>&1 &
+  if [ "$1" != "--silent" ] && command -v notify-send >/dev/null 2>&1; then
+    notify-send -u low "Sleep timers: ON" "Autolock and suspend are enabled"
+  fi
+fi
+
+sleep 0.1
+pkill -U "$UID_NUM" -RTMIN+8 waybar 2>/dev/null
