@@ -1,0 +1,10 @@
+#!/bin/sh
+# Default rc.local for void; add your custom commands here.
+#
+# This is run by runit in stage 2 before the services are executed
+# (see /etc/runit/2).
+echo 0 > /sys/class/leds/platform::kbd_backlight/brightness
+grep -q "^XHCI.*enabled" /proc/acpi/wakeup && echo XHCI > /proc/acpi/wakeup
+
+# Ayu Mirage palette for TTY
+[ -w /dev/tty5 ] && printf '\033]P01f2430\033]P1f08778\033]P253bf97\033]P3fdcc60\033]P460b8d6\033]P5ec7171\033]P698e6ca\033]P7cbccc6\033]P8686868\033]P9f58c7d\033]PA58c49c\033]PBffd165\033]PC65bddb\033]PDf17676\033]PE9debcf\033]PFffffff' > /dev/tty5

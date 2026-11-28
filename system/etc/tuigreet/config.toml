@@ -1,0 +1,70 @@
+[session]
+command = "dbus-run-session niri --session"
+sessions_wrapper = "dbus-run-session"
+
+[power]
+shutdown = "loginctl poweroff"
+reboot = "loginctl reboot"
+use_setsid = false
+
+[display]
+show_time = true
+time_format = "%H:%M  %d.%m.%Y"
+greeting = "VOID LINUX"
+align_greeting = "center"
+issue = false
+
+[layout]
+width = 60
+window_padding = 1
+container_padding = 1
+prompt_padding = 1
+
+[layout.widgets]
+time_position = "top"
+status_position = "bottom"
+
+[remember]
+username = true
+session = false
+user_session = true
+
+[user_menu]
+enabled = false
+
+[secret]
+mode = "characters"
+characters = "*"
+
+[background]
+kind = "matrix"
+fps = 30
+
+[background.doom]
+height = 4
+spread = 2
+top_color = "#9F2707"
+middle_color = "#C78F17"
+bottom_color = "#FFFFFF"
+
+[background.matrix]
+head_color = "white"
+bright_color = "bright-green"
+dim_color = "green"
+min_length = 6
+max_length = 16
+min_speed = 0.25
+max_speed = 0.90
+mutate_chance = 0.02
+
+[theme]
+container = "black"
+border = "bright-black"
+title = "cyan"
+greet = "yellow"
+text = "white"
+prompt = "blue"
+input = "red"
+time = "white"
+action = "bright-black"
+button = "red"
