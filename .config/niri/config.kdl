@@ -101,11 +101,23 @@ output "eDP-1" {
     position x=-1920 y=240
 }
 
+output "DP-3" {
+  mode "2560x1440@100.002"
+  scale 1
+  transform "normal"
+  position x=0 y=0
+}
+
 workspace "1" { open-on-output "HDMI-A-1"; }
 workspace "2" { open-on-output "HDMI-A-1"; }
 workspace "3" { open-on-output "HDMI-A-1"; }
 workspace "4" { open-on-output "HDMI-A-1"; }
 workspace "5" { open-on-output "HDMI-A-1"; }
+// workspace "1" { open-on-output "DP-3"; }
+// workspace "2" { open-on-output "DP-3"; }
+// workspace "3" { open-on-output "DP-3"; }
+// workspace "4" { open-on-output "DP-3"; }
+// workspace "5" { open-on-output "DP-3"; }
 
 layout {
     gaps 12
@@ -166,10 +178,10 @@ spawn-at-startup "foot" "--server"
 spawn-at-startup "/usr/libexec/polkit-mate-authentication-agent-1"
 spawn-at-startup "wl-paste" "--type" "text" "--watch" "cliphist" "store"
 spawn-at-startup "wl-paste" "--type" "image" "--watch" "cliphist" "store"
-spawn-at-startup "wl-clip-persist" "--clipboard" "regular"
 spawn-at-startup "sway-audio-idle-inhibit-loop"
 spawn-at-startup "udiskie" "--tray" "--no-automount"
 spawn-at-startup "Telegram" "-startintray"
+spawn-at-startup "/home/demolitron/.local/opt/Throne/Throne"
 
 hotkey-overlay {
     skip-at-startup
@@ -488,8 +500,8 @@ binds {
     Print { screenshot; }
     Mod+Shift+S { screenshot; }
     Mod+Ctrl+Shift+S { spawn "niri-screenshot-edit"; }
-    Ctrl+Print { screenshot-screen; }
-    Alt+Print { screenshot-window; }
+    Ctrl+Print { screenshot-screen show-pointer=false; }
+    Alt+Print { screenshot-window show-pointer=false; }
 
     // Applications such as remote-desktop clients and software KVM switches may
     // request that niri stops processing the keyboard shortcuts defined here
