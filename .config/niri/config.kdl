@@ -320,8 +320,8 @@ binds {
     Mod+V { spawn "cliphist-fuzzel"; }
     Mod+Shift+V hotkey-overlay-title="Clear clipboard" { spawn "sh" "-c" "cliphist wipe && wl-copy -c && wl-copy -pc && rm -rf \"${XDG_RUNTIME_DIR:-/tmp}/cliphist-previews\" && notify-send -u low 'Clipboard' 'History wiped'"; }
 
-    XF86AudioRaiseVolume allow-when-locked=true { spawn-sh "wpctl set-volume @DEFAULT_AUDIO_SINK@ 0.05+ -l 1.0"; }
-    XF86AudioLowerVolume allow-when-locked=true { spawn-sh "wpctl set-volume @DEFAULT_AUDIO_SINK@ 0.05-"; }
+    XF86AudioRaiseVolume allow-when-locked=true { spawn-sh "wpctl set-mute @DEFAULT_AUDIO_SINK@ 0 && wpctl set-volume -l 1.0 @DEFAULT_AUDIO_SINK@ 5%+"; }
+    XF86AudioLowerVolume allow-when-locked=true { spawn-sh "wpctl set-mute @DEFAULT_AUDIO_SINK@ 0 && wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"; }
     XF86AudioMute        allow-when-locked=true { spawn-sh "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"; }
     XF86AudioMicMute     allow-when-locked=true { spawn-sh "wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"; }
 
@@ -497,8 +497,8 @@ binds {
     // Mod+Space       { switch-layout "next"; }
     // Mod+Shift+Space { switch-layout "prev"; }
 
-    Print { screenshot; }
-    Mod+Shift+S { screenshot; }
+    Print { screenshot show-pointer=false; }
+    Mod+Shift+S { screenshot show-pointer=false; }
     Mod+Ctrl+Shift+S { spawn "niri-screenshot-edit"; }
     Ctrl+Print { screenshot-screen show-pointer=false; }
     Alt+Print { screenshot-window show-pointer=false; }

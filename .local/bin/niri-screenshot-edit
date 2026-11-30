@@ -27,7 +27,7 @@ if [ "$has_png" -eq 1 ]; then
   read -r _ <&3 || exit 0
 fi
 
-niri msg action screenshot
+niri msg action screenshot --show-pointer false
 
 read -r _ <&3 || exit 0
 
