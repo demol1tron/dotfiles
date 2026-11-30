@@ -35,7 +35,9 @@
       "active": "󰮯",
       "empty": "󰑊",
       "default": "󰊠"
-    }
+    },
+    "on-scroll-up": "niri msg action focus-workspace-up",
+    "on-scroll-down": "niri msg action focus-workspace-down"
   },
 
   "mpris": {
@@ -51,7 +53,10 @@
     "on-click": "playerctl play-pause",
     "on-click-right": "playerctl next",
     "on-click-middle": "playerctl previous",
-    "tooltip-format": "LMB: 󰏤\nRMB: \nMMB: "
+    "smooth-scrolling-threshold": 2.0,
+    "on-scroll-up": "playerctl position 5+",
+    "on-scroll-down": "playerctl position 5-",
+    "tooltip-format": "LMB: 󰏤\nRMB: \nMMB: \nScroll to rewind media"
   },
 
   "niri/window": {
@@ -118,6 +123,7 @@
     },
     "on-click": "pkill -f '^foot -a tui-popup' || foot -a tui-popup -e wiremix",
     "on-click-middle": "pactl set-sink-mute @DEFAULT_SINK@ toggle",
+    "smooth-scrolling-threshold": 2.0,
     "on-scroll-up": "wpctl set-mute @DEFAULT_AUDIO_SINK@ 0 && wpctl set-volume -l 1.0 @DEFAULT_AUDIO_SINK@ 5%+",
     "on-scroll-down": "wpctl set-mute @DEFAULT_AUDIO_SINK@ 0 && wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-",
     "scroll-step": 5,
@@ -129,6 +135,7 @@
     "return-type": "json",
     "signal": 9,
     "on-click": "~/.local/bin/toggle-nightlight",
+    "smooth-scrolling-threshold": 2.0,
     "on-scroll-up": "brightnessctl set +10% && pkill -RTMIN+9 waybar",
     "on-scroll-down": "brightnessctl -n5% set 10%- && pkill -RTMIN+9 waybar",
     "tooltip-format": "LMB: Night Light (Auto / On / Off)\nScroll: Adjust brightness"
