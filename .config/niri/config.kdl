@@ -169,6 +169,7 @@ layout {
     // }
 }
 
+spawn-at-startup "dbus-update-activation-environment" "WAYLAND_DISPLAY" "XDG_CURRENT_DESKTOP"
 spawn-at-startup "pipewire"
 spawn-at-startup "waybar"
 spawn-at-startup "swaybg" "-m" "fill" "-i" "/home/demolitron/Pic/walls/street-tn.png"
@@ -270,7 +271,7 @@ window-rule {
 }
 
 window-rule {
-    match app-id="com.gabm.satty"
+    match app-id=r#"^(com\.gabm\.)?satty$"#
     open-floating true
 }
 

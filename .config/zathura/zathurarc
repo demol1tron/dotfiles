@@ -1,5 +1,5 @@
 set selection-clipboard clipboard
-set adjust-open "width"
+set adjust-open "best-fit"
 set scroll-step 60
 set guioptions "sv"
 set statusbar-basename "true"

@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+[ $# -ge 1 ] || exit 1
+
+TARGET="${1#file://}"
+[ -f "$TARGET" ] || exit 1
+
+TMP_OUT="$(mktemp --suffix=.png)"
+trap 'rm -f "$TMP_OUT"' EXIT
+
+satty -f "$TARGET" --output-filename "$TMP_OUT" --early-exit
+
+if [ -s "$TMP_OUT" ]; then
+    mv -f "$TMP_OUT" "$TARGET"
+fi
