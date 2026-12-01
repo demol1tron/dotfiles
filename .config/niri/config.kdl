@@ -502,8 +502,8 @@ binds {
     Alt+Print { screenshot-window show-pointer=false; }
     Mod+S { screenshot show-pointer=false; }
     Mod+Shift+S { spawn "niri-screenshot-edit"; }
-    Mod+Ctrl+Shift+S { screenshot-screen show-pointer=false; }
-    Mod+Alt+Shift+S { screenshot-window show-pointer=false; }
+    Mod+Ctrl+S { screenshot-screen show-pointer=false; }
+    Mod+Alt+S { screenshot-window show-pointer=false; }
 
     // Applications such as remote-desktop clients and software KVM switches may
     // request that niri stops processing the keyboard shortcuts defined here
