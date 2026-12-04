@@ -14,6 +14,8 @@ environment {
     QT_WAYLAND_DISABLE_WINDOWDECORATION "1"
     ELECTRON_OZONE_PLATFORM_HINT "auto"
     SAL_USE_VCLPLUGIN "gtk3"
+    EDITOR "nvim"
+    VISUAL "nvim"
 }
 
 // Input device configuration.
@@ -169,7 +171,7 @@ layout {
     // }
 }
 
-spawn-at-startup "dbus-update-activation-environment" "WAYLAND_DISPLAY" "XDG_CURRENT_DESKTOP"
+spawn-at-startup "dbus-update-activation-environment" "--all"
 spawn-at-startup "pipewire"
 spawn-at-startup "waybar"
 spawn-at-startup "swaybg" "-m" "fill" "-i" "/home/demolitron/Pic/walls/street-tn.png"
@@ -244,8 +246,11 @@ window-rule {
 }
 
 window-rule {
-    match app-id="org.telegram.desktop" title="Media viewer"
+    match app-id=r#"^org\.telegram\.desktop"# title="^Media viewer$"
+    open-fullscreen false
     open-floating true
+    default-column-width { proportion 0.7; }
+    default-window-height { proportion 0.7; }
 }
 
 window-rule {
@@ -259,7 +264,8 @@ window-rule {
 }
 
 window-rule {
-    match app-id="steam" title=r#"^(notificationtoasts_.*)?$"#
+    match app-id="steam" title=r#"^notificationtoasts_.*$"#
+    match app-id="steam" title="^$"
     open-floating true
     open-focused false
     default-floating-position x=16 y=16 relative-to="bottom-right"
@@ -321,7 +327,7 @@ binds {
     Mod+V { spawn "cliphist-fuzzel"; }
     Mod+Shift+V hotkey-overlay-title="Clear clipboard" { spawn "sh" "-c" "cliphist wipe && wl-copy -c && wl-copy -pc && rm -rf \"${XDG_RUNTIME_DIR:-/tmp}/cliphist-previews\" && notify-send -u low 'Clipboard' 'History wiped'"; }
 
-    XF86AudioRaiseVolume allow-when-locked=true { spawn-sh "wpctl set-mute @DEFAULT_AUDIO_SINK@ 0 && wpctl set-volume -l 1.0 @DEFAULT_AUDIO_SINK@ 5%+"; }
+    XF86AudioRaiseVolume allow-when-locked=true { spawn-sh "wpctl set-mute @DEFAULT_AUDIO_SINK@ 0 && wpctl set-volume -l 1.5 @DEFAULT_AUDIO_SINK@ 5%+"; }
     XF86AudioLowerVolume allow-when-locked=true { spawn-sh "wpctl set-mute @DEFAULT_AUDIO_SINK@ 0 && wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"; }
     XF86AudioMute        allow-when-locked=true { spawn-sh "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"; }
     XF86AudioMicMute     allow-when-locked=true { spawn-sh "wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"; }

@@ -1,16 +1,28 @@
 #!/usr/bin/env bash
-set -euo pipefail
+exec > /tmp/satty-edit.log 2>&1
+set -euxo pipefail
 
 [ $# -ge 1 ] || exit 1
 
 TARGET="${1#file://}"
 [ -f "$TARGET" ] || exit 1
 
-TMP_OUT="$(mktemp --suffix=.png)"
-trap 'rm -f "$TMP_OUT"' EXIT
+MIME="$(file --brief --mime-type "$TARGET")"
+case "$MIME" in
+    image/jpeg) EXT="jpg" ;;
+    image/webp) EXT="webp" ;;
+    image/gif)  EXT="gif" ;;
+    image/bmp|image/x-ms-bmp) EXT="bmp" ;;
+    *) EXT="png" ;;
+esac
 
-satty -f "$TARGET" --output-filename "$TMP_OUT" --early-exit
+TMP_IN="$(mktemp --suffix=".$EXT")"
+TMP_OUT="$(mktemp --suffix=.png)"
+trap 'rm -f "$TMP_IN" "$TMP_OUT"' EXIT
+
+cp -f "$TARGET" "$TMP_IN"
+satty -f "$TMP_IN" --output-filename "$TMP_OUT" --early-exit
 
 if [ -s "$TMP_OUT" ]; then
-    mv -f "$TMP_OUT" "$TARGET"
+    cp -f "$TMP_OUT" "$TARGET"
 fi

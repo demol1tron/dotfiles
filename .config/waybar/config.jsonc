@@ -124,7 +124,7 @@
     "on-click": "pkill -f '^foot -a tui-popup' || foot -a tui-popup -e wiremix",
     "on-click-middle": "pactl set-sink-mute @DEFAULT_SINK@ toggle",
     "smooth-scrolling-threshold": 2.0,
-    "on-scroll-up": "wpctl set-mute @DEFAULT_AUDIO_SINK@ 0 && wpctl set-volume -l 1.0 @DEFAULT_AUDIO_SINK@ 5%+",
+    "on-scroll-up": "wpctl set-mute @DEFAULT_AUDIO_SINK@ 0 && wpctl set-volume -l 1.5 @DEFAULT_AUDIO_SINK@ 5%+",
     "on-scroll-down": "wpctl set-mute @DEFAULT_AUDIO_SINK@ 0 && wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-",
     "scroll-step": 5,
     "tooltip-format": "LMB: Sound Control\nMMB: Mute\nScroll to adjust volume"
