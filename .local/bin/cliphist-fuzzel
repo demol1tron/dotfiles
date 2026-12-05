@@ -1,13 +1,13 @@
 #!/bin/sh
 pkill -x fuzzel 2>/dev/null && exit 0
 
-tmp_dir="${XDG_RUNTIME_DIR:-/tmp}/cliphist-previews"
-mkdir -p "$tmp_dir"
+cache_dir="${XDG_CACHE_HOME:-$HOME/.cache}/cliphist/previews"
+mkdir -p "$cache_dir"
 
 list=$(cliphist list)
 [ -z "$list" ] && exit 0
 
-idx=$(printf '%s\n' "$list" | gawk -v dir="$tmp_dir" '
+idx=$(printf '%s\n' "$list" | gawk -v dir="$cache_dir" '
 {
   id = $1
   sub(/^[0-9]+\t/, "")
@@ -22,9 +22,22 @@ idx=$(printf '%s\n' "$list" | gawk -v dir="$tmp_dir" '
     print $0
   }
 }' | fuzzel --dmenu --index --prompt="󰅌 " --lines=7 --line-height=70 --width=38)
- 
+
 if [ -n "$idx" ] && [ "$idx" -ge 0 ] 2>/dev/null; then
   printf '%s\n' "$list" | sed -n "$((idx + 1)){p;q;}" | cliphist decode | wl-copy
 fi
 
-find "$tmp_dir" -type f -mmin +1440 -delete </dev/null >/dev/null 2>&1 &
+(
+  nl='
+'
+  valid="${nl}$(printf '%s\n' "$list" | cut -f1)${nl}"
+  for f in "$cache_dir"/*; do
+    [ -f "$f" ] || continue
+    id=${f##*/}
+    id=${id%%.*}
+    case "$valid" in
+      *"${nl}${id}${nl}"*) ;;
+      *) rm -f "$f" ;;
+    esac
+  done
+) </dev/null >/dev/null 2>&1 &

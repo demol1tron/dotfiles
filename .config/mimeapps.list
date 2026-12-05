@@ -3,6 +3,6 @@ text/html=firefox.desktop
 application/xhtml+xml=firefox.desktop
 x-scheme-handler/http=firefox.desktop
 x-scheme-handler/https=firefox.desktop
-application/pdf=org.pwmt.zathura-pdf-mupdf.desktop
+application/pdf=org.pwmt.zathura.desktop
 image/png=satty-editor.desktop
 image/jpeg=satty-editor.desktop
