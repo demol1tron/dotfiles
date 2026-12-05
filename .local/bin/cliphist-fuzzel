@@ -18,13 +18,33 @@ idx=$(printf '%s\n' "$list" | gawk -v dir="$cache_dir" '
     }
     close(file)
     printf " \0icon\x1f%s\n", file
+  } else if ($0 ~ /^file:\/\/\// && tolower($0) ~ /\.(png|jpg|jpeg|webp|bmp)$/) {
+    path = substr($0, 8)
+    if ((getline _ < path) >= 0) {
+      close(path)
+      name = path
+      sub(/^.*\//, "", name)
+      printf "%s\0icon\x1f%s\n", name, path
+    } else {
+      print $0
+    }
   } else {
     print $0
   }
 }' | fuzzel --dmenu --index --prompt="󰅌 " --lines=7 --line-height=70 --width=38)
 
 if [ -n "$idx" ] && [ "$idx" -ge 0 ] 2>/dev/null; then
-  printf '%s\n' "$list" | sed -n "$((idx + 1)){p;q;}" | cliphist decode | wl-copy
+  entry=$(printf '%s\n' "$list" | sed -n "$((idx + 1)){p;q;}")
+  tab=$(printf '\t')
+  preview=${entry#*"$tab"}
+  case "$preview" in
+    file://*)
+      printf '%s\n' "$entry" | cliphist decode | wl-copy -t text/uri-list
+      ;;
+    *)
+      printf '%s\n' "$entry" | cliphist decode | wl-copy
+      ;;
+  esac
 fi
 
 (
