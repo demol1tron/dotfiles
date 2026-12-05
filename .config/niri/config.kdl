@@ -278,6 +278,11 @@ window-rule {
 }
 
 window-rule {
+    match app-id=r#"(?i)qbittorrent"#
+    open-floating true
+}
+
+window-rule {
     match app-id=r#"^(com\.gabm\.)?satty$"#
     open-floating true
 }
