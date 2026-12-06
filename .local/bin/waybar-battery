@@ -8,7 +8,7 @@ st="Unknown"
 [ -r "$bat/capacity" ] && read -r cap < "$bat/capacity"
 [ -r "$bat/status" ] && read -r st < "$bat/status"
 
-if ! pgrep -U "$UID_NUM" -f '[s]wayidle.*timeout' >/dev/null 2>&1; then
+if ! pgrep -U "$UID_NUM" -f '[s]wayidle.*suspend' >/dev/null 2>&1; then
   ico="<span color='#f08778'>󰌾</span>"
   idle_state="Disabled"
 else
