@@ -186,6 +186,7 @@ spawn-at-startup "udiskie" "--tray" "--no-automount"
 spawn-at-startup "Telegram" "-startintray"
 spawn-at-startup "/home/demolitron/.local/opt/Throne/Throne"
 spawn-at-startup "wpctl" "set-mute" "@DEFAULT_AUDIO_SINK@" "toggle"
+spawn-at-startup "brightnessctl" "set" "60%"
 
 hotkey-overlay {
     skip-at-startup
