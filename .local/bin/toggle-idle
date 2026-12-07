@@ -14,16 +14,16 @@ kill_swayidle() {
   done
 }
 
-if pgrep -U "$UID_NUM" -f "[s]wayidle.*suspend" >/dev/null 2>&1; then
+if pgrep -U "$UID_NUM" -f "[s]wayidle.*timeout" >/dev/null 2>&1; then
   kill_swayidle
   swayidle -w \
-    timeout 300 "$LOCK_CMD" \
-    timeout 360 "niri msg action power-off-monitors" \
-    resume "niri msg action power-on-monitors" \
+    # timeout 300 "$LOCK_CMD" \
+    # timeout 360 "niri msg action power-off-monitors" \
+    # resume "niri msg action power-on-monitors" \
     before-sleep "$LOCK_INSTANT" \
     lock "$LOCK_INSTANT" </dev/null >/dev/null 2>&1 &
   if [ "$1" != "--silent" ] && command -v notify-send >/dev/null 2>&1; then
-    notify-send -u low "Sleep timers: OFF" "Auto-suspend is disabled"
+    notify-send -u low "Sleep timers: OFF" "Autolock and suspend are disabled"
   fi
 else
   kill_swayidle
@@ -35,7 +35,7 @@ else
     before-sleep "$LOCK_INSTANT" \
     lock "$LOCK_INSTANT" </dev/null >/dev/null 2>&1 &
   if [ "$1" != "--silent" ] && command -v notify-send >/dev/null 2>&1; then
-    notify-send -u low "Sleep timers: ON" "Auto-suspend is enabled"
+    notify-send -u low "Sleep timers: ON" "Autolock and suspend are enabled"
   fi
 fi
 

@@ -250,6 +250,7 @@ window-rule {
     match app-id=r#"^org\.telegram\.desktop"# title="^Media viewer$"
     open-fullscreen false
     open-floating true
+    open-focused false
     default-column-width { proportion 0.7; }
     default-window-height { proportion 0.7; }
 }
@@ -293,7 +294,11 @@ window-rule {
     // - Flatpak Firefox (app-id is "org.mozilla.firefox")
     match app-id=r#"firefox$"# title="^Picture-in-Picture$"
     open-floating true
+    open-fullscreen false
+    open-focused false
     default-floating-position x=16 y=16 relative-to="bottom-left"
+    default-column-width { proportion 0.3; }
+    default-window-height { proportion 0.3; }
 }
 
 // Example: block out two password managers from screen capture.
@@ -516,7 +521,7 @@ binds {
     Mod+S { screenshot show-pointer=false; }
     Mod+Shift+S { spawn "niri-screenshot-edit"; }
     Mod+Ctrl+S { screenshot-screen show-pointer=false; }
-    Mod+Alt+S { screenshot-window show-pointer=false; }
+    Mod+Shift+Ctrl+S { screenshot-window show-pointer=false; }
 
     // Applications such as remote-desktop clients and software KVM switches may
     // request that niri stops processing the keyboard shortcuts defined here
