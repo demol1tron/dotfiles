@@ -6,34 +6,51 @@ for pid in $(pgrep -U "$UID_NUM" -f "[n]iri-screenshot-edit"); do
   [ "$pid" != "$$" ] && kill "$pid" 2>/dev/null
 done
 
-fifo="${XDG_RUNTIME_DIR:-/tmp}/niri-shot-$$.fifo"
+runtime_dir=${XDG_RUNTIME_DIR:-/tmp}
+runtime_dir=${runtime_dir%/}
+tmp="$runtime_dir/niri-shot-$$.png"
+fifo="$runtime_dir/niri-shot-$$.fifo"
 mkfifo "$fifo" || exit 1
-wp_pid=""
+ev_pid=""
+
 cleanup() {
-  [ -n "$wp_pid" ] && kill "$wp_pid" 2>/dev/null
-  rm -f "$fifo"
+  [ -n "$ev_pid" ] && kill "$ev_pid" 2>/dev/null
+  rm -f "$fifo" "$tmp"
 }
 trap cleanup EXIT INT TERM HUP
 
-has_png=0
-wl-paste --list-types 2>/dev/null | grep -qx 'image/png' && has_png=1
-
-timeout 60 wl-paste --type image/png --watch sh -c '[ -n "$(head -c 8 | tr -d "\0")" ] && echo 1' >"$fifo" 2>/dev/null &
-wp_pid=$!
+timeout 60 niri msg --json event-stream >"$fifo" 2>/dev/null &
+ev_pid=$!
 
 exec 3<"$fifo"
+IFS= read -r _ <&3 || exit 1
 
-if [ "$has_png" -eq 1 ]; then
-  read -r _ <&3 || exit 0
-fi
+niri msg action screenshot --show-pointer false --path "$tmp" || exit 1
 
-niri msg action screenshot --show-pointer false
+mode=""
+while IFS= read -r line <&3; do
+  case "$line" in
+    *'"ScreenshotCaptured"'*)
+      case "$line" in
+        *"\"$tmp\""*) mode="file" ;;
+        *':null'*|*': null'*) mode="clip" ;;
+      esac
+      break
+      ;;
+  esac
+done
 
-read -r _ <&3 || exit 0
-
-kill "$wp_pid" 2>/dev/null
-wp_pid=""
+kill "$ev_pid" 2>/dev/null
+ev_pid=""
 exec 3<&-
 rm -f "$fifo"
 
-wl-paste --type image/png | satty --filename - --copy-command wl-copy --early-exit
+case "$mode" in
+  file)
+    [ -s "$tmp" ] || exit 0
+    satty --filename "$tmp" --copy-command wl-copy --early-exit
+    ;;
+  clip)
+    wl-paste --type image/png | satty --filename - --copy-command wl-copy --early-exit
+    ;;
+esac

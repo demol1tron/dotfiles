@@ -519,7 +519,7 @@ binds {
     Print { screenshot show-pointer=false; }
     Ctrl+Print { screenshot-screen show-pointer=false; }
     Alt+Print { screenshot-window show-pointer=false; }
-    Mod+S { screenshot show-pointer=false; }
+    Mod+S { spawn-sh "pkill -f '[n]iri-screenshot-edit'; niri msg action screenshot --show-pointer false"; }
     Mod+Shift+S { spawn "niri-screenshot-edit"; }
     Mod+Ctrl+S { screenshot-screen show-pointer=false; }
     Mod+Shift+Ctrl+S { screenshot-window show-pointer=false; }

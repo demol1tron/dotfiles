@@ -2,7 +2,13 @@
 exec > /tmp/satty-edit.log 2>&1
 set -euxo pipefail
 
-[ $# -ge 1 ] || exit 1
+if [ $# -eq 0 ]; then
+    TARGET="$(zenity --file-selection --title="Open in Satty" \
+        --filename="$HOME/Pic/" \
+        --file-filter="Pictures | *.png *.jpg *.jpeg *.webp *.bmp *.gif *.svg")" || exit 0
+    [ -f "$TARGET" ] || exit 0
+    exec satty -f "$TARGET" --output-filename "${TARGET%.*}-edited.png" --copy-command wl-copy
+fi
 
 TARGET="${1#file://}"
 [ -f "$TARGET" ] || exit 1
