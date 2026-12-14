@@ -101,8 +101,9 @@
     "exec": "exec swaync-client -swb",
     "on-click": "swaync-client -t -sw",
     "on-click-middle": "swaync-client -d -sw",
+    "on-click-right": "swaync-client -C -sw",
     "escape": true,
-    "tooltip-format": "LMB: Notification Center\nMMB: Do Not Disturb"
+    "tooltip-format": "LMB: Notification Center\nMMB: Do Not Disturb\nRMB: Clear"
   },
 
   "group/hardware": {
