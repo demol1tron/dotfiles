@@ -20,6 +20,17 @@ function sq(s) {
   gsub(/\047/, "\047\\\\\047\047", s)
   return "\047" s "\047"
 }
+function urldecode(s,   out, hex, val) {
+  out = ""
+  while (match(s, /%[0-9A-Fa-f][0-9A-Fa-f]/)) {
+    out = out substr(s, 1, RSTART - 1)
+    hex = substr(s, RSTART + 1, 2)
+    val = strtonum("0x" hex)
+    out = out sprintf("%c", val)
+    s = substr(s, RSTART + 3)
+  }
+  return out s
+}
 function to_png(src, dst, is_bin,   cmd) {
   if ((getline _ < dst) >= 0) {
     close(dst)
@@ -46,7 +57,7 @@ function to_png(src, dst, is_bin,   cmd) {
   sub(/^[0-9]+\t/, "")
   if (id ~ /^[0-9]+$/ && match($0, /^\[\[ binary data .* (png|jpg|jpeg|webp|bmp) /, m)) {
     file = dir "/" id ".png"
-    if (m[1] == "png") {
+    if (m[1] == "png" && conv == "") {
       if ((getline _ < file) < 0) {
         system("cliphist decode " id " > " sq(file) " 2>/dev/null")
       }
@@ -56,12 +67,12 @@ function to_png(src, dst, is_bin,   cmd) {
     }
     printf " \0icon\x1f%s\n", file
   } else if (id ~ /^[0-9]+$/ && $0 ~ /^file:\/\/\// && tolower($0) ~ /\.(png|svg|jpg|jpeg|webp|bmp)$/) {
-    path = substr($0, 8)
+    path = urldecode(substr($0, 8))
     if ((getline _ < path) >= 0) {
       close(path)
       name = path
       sub(/^.*\//, "", name)
-      if (tolower(path) ~ /\.(png|svg)$/) {
+      if (tolower(path) ~ /\.svg$/ || (tolower(path) ~ /\.png$/ && conv == "")) {
         icon = path
       } else {
         icon = dir "/" id ".png"
