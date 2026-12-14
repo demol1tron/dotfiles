@@ -1,6 +1,6 @@
 [session]
 # command = "dbus-run-session niri --session"
-sessions_wrapper = "dbus-run-session"
+session_wrapper = "dbus-run-session"
 
 [power]
 shutdown = "loginctl poweroff"
