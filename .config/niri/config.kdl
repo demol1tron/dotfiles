@@ -107,7 +107,7 @@ output "DP-3" {
   mode "2560x1440@100.002"
   scale 1
   transform "normal"
-  position x=0 y=0
+  position x=-1920 y=-1200
 }
 
 workspace "1" { open-on-output "HDMI-A-1"; }
@@ -115,11 +115,6 @@ workspace "2" { open-on-output "HDMI-A-1"; }
 workspace "3" { open-on-output "HDMI-A-1"; }
 workspace "4" { open-on-output "HDMI-A-1"; }
 workspace "5" { open-on-output "HDMI-A-1"; }
-// workspace "1" { open-on-output "DP-3"; }
-// workspace "2" { open-on-output "DP-3"; }
-// workspace "3" { open-on-output "DP-3"; }
-// workspace "4" { open-on-output "DP-3"; }
-// workspace "5" { open-on-output "DP-3"; }
 
 layout {
     gaps 12
@@ -251,7 +246,7 @@ window-rule {
     match app-id=r#"^org\.telegram\.desktop"# title="^Media viewer$"
     open-fullscreen false
     open-floating true
-    open-focused false
+    open-focused true
     default-column-width { proportion 0.7; }
     default-window-height { proportion 0.7; }
 }

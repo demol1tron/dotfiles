@@ -7,3 +7,6 @@ application/pdf=org.pwmt.zathura.desktop
 image/png=satty-editor.desktop
 image/jpeg=satty-editor.desktop
 application/vnd.microsoft.portable-executable=wine.desktop
+x-scheme-handler/codex=chatgpt.desktop
+application/vnd.openxmlformats-officedocument.presentationml.presentation=libreoffice-impress.desktop
+application/vnd.openxmlformats-officedocument.wordprocessingml.document=libreoffice-writer.desktop
