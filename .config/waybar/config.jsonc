@@ -147,8 +147,8 @@
     "format-ethernet": "󰈀",
     "format-disconnected": "󰖪",
     "format-disabled": "󰖪",
-    "tooltip-format-wifi": "{essid} ({signalStrength}%)\nIP: {ipaddr}\nLMB: Network Center",
-    "tooltip-format-disconnected": "No Network\nLMB: Network Center",
+    "tooltip-format-wifi": "{essid} ({signalStrength}%)\nIP: {ipaddr}\n\nLMB: Network Center",
+    "tooltip-format-disconnected": "No Network\n\nLMB: Network Center",
     "on-click": "pkill -f '^foot -a tui-popup' || foot -a tui-popup -e impala"
   },
 
@@ -157,7 +157,7 @@
     "format-connected": "󰂱 ]",
     "format-disabled": "󰂲 ]",
     "format-off":"󰂲 ]",
-    "tooltip-format-connected": "{device_enumerate}\nLMB: Bluetooth Devices",
+    "tooltip-format-connected": "{device_enumerate}\n\nLMB: Bluetooth Devices",
     "tooltip-format-enumerate-connected": "{device_alias} ({device_battery_percentage}%)",
     "tooltip-format-disabled": "LMB: Bluetooth Devices",
     "tooltip-format": "LMB: Bluetooth Devices",
